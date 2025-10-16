@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Application Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .upload-section {
+            margin-bottom: 30px;
+        }
+
+        .upload-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .upload-card h2 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .upload-card > p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .upload-area {
+            margin: 20px 0;
+        }
+
+        .upload-placeholder {
+            border: 3px dashed #667eea;
+            border-radius: 12px;
+            padding: 40px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f8f9ff;
+        }
+
+        .upload-placeholder:hover {
+            border-color: #5568d3;
+            background: #f0f2ff;
+        }
+
+        .upload-placeholder.drag-over {
+            border-color: #38ef7d;
+            background: #e8fff0;
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .upload-placeholder p {
+            font-size: 1.1rem;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .upload-hint {
+            font-size: 0.9rem;
+            color: #999;
+        }
+
+        .file-selected {
+            background: #e8fff0;
+            border: 3px solid #38ef7d;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+
+        .file-selected .file-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .file-selected .file-name {
+            font-size: 1.1rem;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .file-selected .file-size {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .btn-upload {
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+
+        .btn-upload:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-upload:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .upload-status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .upload-status.success {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+
+        .upload-status.error {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+
+        .upload-status.loading {
+            background: #d1ecf1;
+            color: #0c5460;
+            display: block;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 2rem;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filters label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .filters select {
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        .filters button {
+            padding: 8px 16px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .filters button:hover {
+            background: #5568d3;
+        }
+
+        .job-list {
+            display: grid;
+            gap: 20px;
+        }
+
+        .job-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .job-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .job-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+            gap: 15px;
+        }
+
+        .job-title {
+            flex: 1;
+        }
+
+        .job-title h2 {
+            font-size: 1.4rem;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .job-title .company {
+            font-size: 1.1rem;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .job-title .location {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .fit-score {
+            text-align: center;
+            min-width: 80px;
+        }
+
+        .score-circle {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 0 auto 5px;
+        }
+
+        .score-high {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .score-medium {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .score-low {
+            background: linear-gradient(135deg, #a8a8a8 0%, #6b6b6b 100%);
+            color: white;
+        }
+
+        .fit-label {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .job-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .detail-item {
+            display: flex;
+            gap: 8px;
+            align-items: start;
+        }
+
+        .detail-item strong {
+            color: #333;
+            min-width: 80px;
+        }
+
+        .detail-item span {
+            color: #666;
+        }
+
+        .keywords {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .keyword {
+            background: #e8eaf6;
+            color: #667eea;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .job-description {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            max-height: 100px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .job-description.expanded {
+            max-height: none;
+        }
+
+        .expand-btn {
+            color: #667eea;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            background: none;
+            border: none;
+            padding: 0;
+        }
+
+        .job-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-approve {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-approve:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(17, 153, 142, 0.4);
+        }
+
+        .btn-reject {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-reject:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(245, 87, 108, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .empty-state h2 {
+            font-size: 1.8rem;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #333;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+            }
+            to {
+                transform: translateX(0);
+            }
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-approved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-applying {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status-applied {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Job Application Dashboard</h1>
+            <p>Review and approve job applications automatically matched to your profile</p>
+        </div>
+
+        <!-- Resume Upload Section -->
+        <div class="upload-section" id="uploadSection">
+            <div class="upload-card">
+                <h2>📄 Upload Your Resume</h2>
+                <p>Upload your resume PDF and we'll automatically extract your information</p>
+                <div class="upload-area" id="uploadArea">
+                    <input type="file" id="resumeFile" accept=".pdf" style="display: none;">
+                    <div class="upload-placeholder" onclick="document.getElementById('resumeFile').click()">
+                        <div class="upload-icon">📎</div>
+                        <p>Click to upload resume PDF</p>
+                        <span class="upload-hint">or drag and drop here</span>
+                    </div>
+                </div>
+                <button class="btn-upload" id="uploadBtn" onclick="uploadResume()" disabled>
+                    Upload & Parse Resume
+                </button>
+                <div id="uploadStatus" class="upload-status"></div>
+            </div>
+        </div>
+
+        <div class="stats" id="stats">
+            <div class="stat-card">
+                <h3 id="pendingCount">0</h3>
+                <p>Pending Review</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="approvedCount">0</h3>
+                <p>Approved</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="appliedCount">0</h3>
+                <p>Applied</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="rejectedCount">0</h3>
+                <p>Rejected</p>
+            </div>
+        </div>
+
+        <div class="filters">
+            <label for="statusFilter">Status:</label>
+            <select id="statusFilter">
+                <option value="pending">Pending Review</option>
+                <option value="approved">Approved</option>
+                <option value="applying">Applying</option>
+                <option value="applied">Applied</option>
+                <option value="rejected">Rejected</option>
+                <option value="all">All Jobs</option>
+            </select>
+
+            <label for="sortBy">Sort by:</label>
+            <select id="sortBy">
+                <option value="score">Fit Score (High to Low)</option>
+                <option value="date">Date (Newest First)</option>
+            </select>
+
+            <button onclick="refreshJobs()">🔄 Refresh</button>
+        </div>
+
+        <div id="jobList" class="job-list">
+            <div class="loading">Loading jobs...</div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        let jobs = [];
+        let currentFilter = 'pending';
+        let currentSort = 'score';
+        let selectedFile = null;
+
+        // Load jobs on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadJobs();
+            checkProfileStatus();
+            
+            // Set up auto-refresh every 30 seconds
+            setInterval(loadJobs, 30000);
+
+            // Add event listeners for filters
+            document.getElementById('statusFilter').addEventListener('change', (e) => {
+                currentFilter = e.target.value;
+                renderJobs();
+            });
+
+            document.getElementById('sortBy').addEventListener('change', (e) => {
+                currentSort = e.target.value;
+                renderJobs();
+            });
+
+            // Resume upload listeners
+            const fileInput = document.getElementById('resumeFile');
+            const uploadArea = document.getElementById('uploadArea');
+
+            fileInput.addEventListener('change', (e) => {
+                handleFileSelect(e.target.files[0]);
+            });
+
+            // Drag and drop
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.querySelector('.upload-placeholder').classList.add('drag-over');
+            });
+
+            uploadArea.addEventListener('dragleave', (e) => {
+                e.preventDefault();
+                uploadArea.querySelector('.upload-placeholder').classList.remove('drag-over');
+            });
+
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.querySelector('.upload-placeholder').classList.remove('drag-over');
+                const files = e.dataTransfer.files;
+                if (files.length > 0 && files[0].type === 'application/pdf') {
+                    handleFileSelect(files[0]);
+                } else {
+                    showUploadStatus('Please upload a PDF file', 'error');
+                }
+            });
+        });
+
+        async function checkProfileStatus() {
+            try {
+                const response = await fetch('/api/profile/status');
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.has_profile) {
+                        // Hide upload section if profile exists
+                        document.getElementById('uploadSection').style.display = 'none';
+                    }
+                }
+            } catch (error) {
+                // If endpoint doesn't exist yet, keep upload section visible
+                console.log('Profile status check not available');
+            }
+        }
+
+        function handleFileSelect(file) {
+            if (!file) return;
+
+            if (file.type !== 'application/pdf') {
+                showUploadStatus('Please select a PDF file', 'error');
+                return;
+            }
+
+            if (file.size > 10 * 1024 * 1024) { // 10MB limit
+                showUploadStatus('File too large. Maximum size is 10MB', 'error');
+                return;
+            }
+
+            selectedFile = file;
+
+            // Update UI
+            const uploadArea = document.getElementById('uploadArea');
+            uploadArea.innerHTML = `
+                <div class="file-selected">
+                    <div class="file-icon">📄</div>
+                    <div class="file-name">${escapeHtml(file.name)}</div>
+                    <div class="file-size">${formatFileSize(file.size)}</div>
+                </div>
+            `;
+
+            document.getElementById('uploadBtn').disabled = false;
+            hideUploadStatus();
+        }
+
+        async function uploadResume() {
+            if (!selectedFile) return;
+
+            const uploadBtn = document.getElementById('uploadBtn');
+            uploadBtn.disabled = true;
+            uploadBtn.textContent = 'Uploading...';
+
+            showUploadStatus('Uploading and parsing your resume... This may take a minute.', 'loading');
+
+            try {
+                const formData = new FormData();
+                formData.append('file', selectedFile);
+
+                const response = await fetch('/api/profile/upload-resume', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Upload failed');
+                }
+
+                const result = await response.json();
+                
+                showUploadStatus('✓ Resume uploaded and parsed successfully! Profile created.', 'success');
+                
+                // Hide upload section after successful upload
+                setTimeout(() => {
+                    document.getElementById('uploadSection').style.display = 'none';
+                }, 3000);
+
+            } catch (error) {
+                showUploadStatus('Failed to upload resume: ' + error.message, 'error');
+                uploadBtn.disabled = false;
+                uploadBtn.textContent = 'Upload & Parse Resume';
+            }
+        }
+
+        function showUploadStatus(message, type) {
+            const status = document.getElementById('uploadStatus');
+            status.textContent = message;
+            status.className = 'upload-status ' + type;
+        }
+
+        function hideUploadStatus() {
+            const status = document.getElementById('uploadStatus');
+            status.className = 'upload-status';
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+
+        async function loadJobs() {
+            try {
+                const response = await fetch('/api/jobs/pending');
+                if (!response.ok) throw new Error('Failed to load jobs');
+                
+                jobs = await response.json();
+                updateStats();
+                renderJobs();
+            } catch (error) {
+                console.error('Error loading jobs:', error);
+                showToast('Failed to load jobs. Please try again.', 'error');
+            }
+        }
+
+        function updateStats() {
+            const stats = {
+                pending: 0,
+                approved: 0,
+                applied: 0,
+                rejected: 0
+            };
+
+            jobs.forEach(job => {
+                if (stats.hasOwnProperty(job.status)) {
+                    stats[job.status]++;
+                }
+            });
+
+            document.getElementById('pendingCount').textContent = stats.pending;
+            document.getElementById('approvedCount').textContent = stats.approved;
+            document.getElementById('appliedCount').textContent = stats.applied;
+            document.getElementById('rejectedCount').textContent = stats.rejected;
+        }
+
+        function renderJobs() {
+            const jobList = document.getElementById('jobList');
+            
+            // Filter jobs
+            let filteredJobs = currentFilter === 'all' 
+                ? jobs 
+                : jobs.filter(job => job.status === currentFilter);
+
+            // Sort jobs
+            filteredJobs.sort((a, b) => {
+                if (currentSort === 'score') {
+                    return (b.fit_score || 0) - (a.fit_score || 0);
+                } else {
+                    return new Date(b.created_at) - new Date(a.created_at);
+                }
+            });
+
+            if (filteredJobs.length === 0) {
+                jobList.innerHTML = `
+                    <div class="empty-state">
+                        <h2>No jobs found</h2>
+                        <p>There are no ${currentFilter === 'all' ? '' : currentFilter} jobs at the moment.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            jobList.innerHTML = filteredJobs.map(job => createJobCard(job)).join('');
+        }
+
+        function createJobCard(job) {
+            const score = job.fit_score || 0;
+            const scoreClass = score >= 80 ? 'score-high' : score >= 60 ? 'score-medium' : 'score-low';
+            const keywords = job.keywords || [];
+            const isPending = job.status === 'pending';
+
+            return `
+                <div class="job-card">
+                    <div class="job-header">
+                        <div class="job-title">
+                            <h2>${escapeHtml(job.title)}</h2>
+                            <div class="company">${escapeHtml(job.company)}</div>
+                            <div class="location">${escapeHtml(job.location || 'Location not specified')}</div>
+                            <span class="status-badge status-${job.status}">${job.status.toUpperCase()}</span>
+                        </div>
+                        <div class="fit-score">
+                            <div class="score-circle ${scoreClass}">${score}%</div>
+                            <div class="fit-label">Match</div>
+                        </div>
+                    </div>
+
+                    <div class="job-details">
+                        <div class="detail-item">
+                            <strong>Source:</strong>
+                            <span>${escapeHtml(job.source || 'Unknown')}</span>
+                        </div>
+                        <div class="detail-item">
+                            <strong>Posted:</strong>
+                            <span>${formatDate(job.created_at)}</span>
+                        </div>
+                        ${job.salary ? `
+                        <div class="detail-item">
+                            <strong>Salary:</strong>
+                            <span>${escapeHtml(job.salary)}</span>
+                        </div>
+                        ` : ''}
+                        ${job.job_url ? `
+                        <div class="detail-item">
+                            <strong>Link:</strong>
+                            <span><a href="${escapeHtml(job.job_url)}" target="_blank" style="color: #667eea;">View Job</a></span>
+                        </div>
+                        ` : ''}
+                    </div>
+
+                    ${keywords.length > 0 ? `
+                    <div class="keywords">
+                        ${keywords.slice(0, 8).map(kw => `<span class="keyword">${escapeHtml(kw)}</span>`).join('')}
+                    </div>
+                    ` : ''}
+
+                    ${job.description ? `
+                    <div class="job-description" id="desc-${job.id}">
+                        ${escapeHtml(job.description)}
+                    </div>
+                    <button class="expand-btn" onclick="toggleDescription('${job.id}')">Show more</button>
+                    ` : ''}
+
+                    ${isPending ? `
+                    <div class="job-actions">
+                        <button class="btn btn-approve" onclick="approveJob('${job.id}')">
+                            ✓ Yes, Apply
+                        </button>
+                        <button class="btn btn-reject" onclick="rejectJob('${job.id}')">
+                            ✗ No, Skip
+                        </button>
+                    </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function toggleDescription(jobId) {
+            const desc = document.getElementById(`desc-${jobId}`);
+            const btn = event.target;
+            
+            if (desc.classList.contains('expanded')) {
+                desc.classList.remove('expanded');
+                btn.textContent = 'Show more';
+            } else {
+                desc.classList.add('expanded');
+                btn.textContent = 'Show less';
+            }
+        }
+
+        async function approveJob(jobId) {
+            try {
+                const response = await fetch(`/api/jobs/${jobId}/approve`, {
+                    method: 'POST'
+                });
+
+                if (!response.ok) throw new Error('Failed to approve job');
+
+                showToast('✓ Job approved! Application will start shortly.', 'success');
+                await loadJobs();
+            } catch (error) {
+                console.error('Error approving job:', error);
+                showToast('Failed to approve job. Please try again.', 'error');
+            }
+        }
+
+        async function rejectJob(jobId) {
+            try {
+                const response = await fetch(`/api/jobs/${jobId}/reject`, {
+                    method: 'POST'
+                });
+
+                if (!response.ok) throw new Error('Failed to reject job');
+
+                showToast('Job rejected', 'info');
+                await loadJobs();
+            } catch (error) {
+                console.error('Error rejecting job:', error);
+                showToast('Failed to reject job. Please try again.', 'error');
+            }
+        }
+
+        function refreshJobs() {
+            showToast('Refreshing...', 'info');
+            loadJobs();
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+
+            if (diffMins < 60) return `${diffMins} min ago`;
+            if (diffHours < 24) return `${diffHours} hours ago`;
+            if (diffDays < 7) return `${diffDays} days ago`;
+            
+            return date.toLocaleDateString();
+        }
+
+        function escapeHtml(unsafe) {
+            if (!unsafe) return '';
+            return unsafe
+                .toString()
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>

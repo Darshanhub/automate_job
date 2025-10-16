@@ -1,0 +1,59 @@
+{
+  "name": "Your Full Name",
+  "contacts": {
+    "email": "your.email@example.com",
+    "phone": "+1-234-567-8900",
+    "location": "San Francisco, CA",
+    "github": "https://github.com/yourusername",
+    "linkedin": "https://linkedin.com/in/yourusername"
+  },
+  "education": [
+    {
+      "school": "Your University Name",
+      "degree": "BS Computer Science",
+      "grad": "2026",
+      "gpa": "3.8/4.0"
+    }
+  ],
+  "skills": [
+    "Python",
+    "JavaScript",
+    "TypeScript",
+    "SQL",
+    "React",
+    "Node.js",
+    "FastAPI",
+    "PostgreSQL",
+    "Docker",
+    "Git",
+    "AWS"
+  ],
+  "projects": [
+    {
+      "name": "Your Project Name",
+      "tech": ["Python", "FastAPI", "PostgreSQL", "Docker"],
+      "bullets": [
+        "Built a web application that serves 1000+ users daily",
+        "Implemented REST API with 99.9% uptime",
+        "Reduced query time by 50% through optimization"
+      ]
+    },
+    {
+      "name": "Another Project",
+      "tech": ["React", "TypeScript", "Node.js"],
+      "bullets": [
+        "Developed responsive web interface",
+        "Integrated third-party APIs"
+      ]
+    }
+  ],
+  "constraints": {
+    "locations": ["US-remote", "San Francisco, CA", "New York, NY"],
+    "visa": "US Citizen",
+    "preferred_roles": [
+      "Software Engineer Intern",
+      "Full Stack Engineer Intern",
+      "Backend Engineer Intern"
+    ]
+  }
+}
